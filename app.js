@@ -394,6 +394,91 @@ for (const group of alcoholicCategories) {
 
 const alcoholPattern = /(^|[^a-z0-9])(cerveja|chopp|chope|vinho|vodka|vodca|cachaca|whisky|whiskey|bourbon|gin|tequila|rum|licor|espumante|champanhe|champagne|sidra|mezcal|conhaque|cognac|armagnac|brandy|pisco|calvados|grappa|saque|soju|hidromel|aperitivo|vermut|aperol|campari|makgeolli|umeshu|huangjiu|pulque|chicha|kvass|tuba|bebida alcoolica|bebidas alcoolicas|destilado|destilados)(?=$|[^a-z0-9])/;
 
+const priceReferenceRules = [
+  { pattern: /jack daniel.s.*coca[- ]cola|bacardi mojito|bacardi cuba libre|gordon.s gin.*tonic|tanqueray gin.*tonic|bombay sapphire gin.*tonic|smirnoff ice|skol beats|hard seltzer/, price: 14, specific: true },
+  { pattern: /johnnie walker blue label|chivas regal 25|dom perignon|louis xiii|pappy van winkle|chateau margaux|chateau lafite|chateau latour/, price: 1200, specific: true },
+  { pattern: /johnnie walker gold label|johnnie walker green label|johnnie walker double black|chivas regal 18|ballantines 17|old parr 18|hibiki|yamazaki|macallan|grey goose|don julio 1942|clase azul|gran patron|zacapa 23|diplomatico reserva|hennessy|remy martin|veuve clicquot|moet|krug|ruinart|laurent perrier|bollinger|perrier jouet|louis roederer|vega sicilia|penfolds/, price: 420, specific: true },
+  { pattern: /johnnie walker black label|chivas regal 12|ballantines 12|old parr 12|buchanans|dewars 12|maker.s mark|wild turkey 101|woodford reserve|glenfiddich|hendrick.s|monkey 47|tanqueray|bombay sapphire|belvedere|weber haus|ron zacapa|diplomatico|appleton estate|don julio|patron|herradura|casamigos|del maguey|montelobos|400 conejos|courvoisier|martell|jagermeister|chartreuse|baileys|grand marnier|chandon|freixenet|cave geisse/, price: 190, specific: true },
+  { pattern: /johnnie walker red label|ballantines finest|jim beam|jack daniel.s|jameson/, price: 145, specific: true },
+  { pattern: /heineken|stella artois|corona|guinness|spaten|budweiser|skol|brahma|antartica|original|eisenbahn|bohemia|amstel|peroni|lager|pilsen|ipa|ale|stout|porter|cerveja/, price: 9, specific: true },
+  { pattern: /whisky|whiskey|bourbon|single malt|scotch|blended malt/, price: 160 },
+  { pattern: /gin|genever/, price: 95 },
+  { pattern: /vodka|vodca/, price: 58 },
+  { pattern: /cachaca/, price: 42 },
+  { pattern: /rum|rhum/, price: 105 },
+  { pattern: /tequila/, price: 145 },
+  { pattern: /mezcal/, price: 185 },
+  { pattern: /cognac|conhaque|armagnac|brandy|pisco|calvados|grappa/, price: 230 },
+  { pattern: /saque|sake/, price: 72 },
+  { pattern: /soju/, price: 32 },
+  { pattern: /champagne|espumante|prosecco|cava|cremant/, price: 85 },
+  { pattern: /vinho|concha y toro|casillero|miolo|salton|aurora|gato negro/, price: 48 },
+  { pattern: /licor|amaro|aperol|campari|vermut|vermouth/, price: 68 },
+  { pattern: /hidromel|mead/, price: 65 },
+  { pattern: /makgeolli|umeshu|huangjiu|pulque|chicha|kvass|tuba/, price: 38 },
+  { pattern: /drink|coquetel|caipirinha|mojito|margarita|martini|negroni|spritz|daiquiri|sangria|bloody mary|pina colada|moscow mule/, price: 32 },
+  { pattern: /arroz integral/, price: 13 },
+  { pattern: /arroz/, price: 33 },
+  { pattern: /feijao|lentilha|grao de bico/, price: 10 },
+  { pattern: /cafe/, price: 29 },
+  { pattern: /acucar/, price: 20 },
+  { pattern: /azeite/, price: 38 },
+  { pattern: /oleo/, price: 9 },
+  { pattern: /macarrao|massa de pastel/, price: 6 },
+  { pattern: /farinha|tapioca/, price: 8 },
+  { pattern: /sal/, price: 4 },
+  { pattern: /granola|cereal|aveia/, price: 16 },
+  { pattern: /biscoito|pipoca/, price: 8 },
+  { pattern: /leite vegetal/, price: 10 },
+  { pattern: /leite/, price: 7 },
+  { pattern: /queijo|requeijao/, price: 22 },
+  { pattern: /iogurte|creme de leite|leite condensado/, price: 8 },
+  { pattern: /manteiga/, price: 16 },
+  { pattern: /presunto/, price: 14 },
+  { pattern: /ovos/, price: 15 },
+  { pattern: /carne bovina|carne moida/, price: 38 },
+  { pattern: /frango/, price: 22 },
+  { pattern: /peixe|atum|sardinha/, price: 18 },
+  { pattern: /camarao/, price: 45 },
+  { pattern: /bacon|calabresa/, price: 20 },
+  { pattern: /banana|laranja|limao|maca|mamao|manga|tomate|batata|cenoura|cebola|pepino|uva|abacate|abacaxi|morango|couve|alface|brocolis|alho|ervilha/, price: 9 },
+  { pattern: /agua sanitaria/, price: 6 },
+  { pattern: /\bagua\b/, price: 4 },
+  { pattern: /refrigerante/, price: 11 },
+  { pattern: /suco|agua de coco|isotonico/, price: 9 },
+  { pattern: /energetico|cha/, price: 10 },
+  { pattern: /omo|sabao em po|sabao liquido|tira-manchas/, price: 22 },
+  { pattern: /detergente/, price: 4 },
+  { pattern: /desinfetante|amaciante|limpador/, price: 13 },
+  { pattern: /papel higienico|saco de lixo/, price: 18 },
+  { pattern: /shampoo|sabonete|esponja/, price: 10 },
+  { pattern: /vassoura/, price: 24 },
+];
+
+const priceGroupReferences = {
+  "Whisky / Whiskey": 160,
+  Gin: 95,
+  Vodka: 58,
+  Cachaça: 42,
+  Rum: 105,
+  Tequila: 145,
+  Mezcal: 185,
+  "Conhaque e Brandy": 230,
+  Saquê: 72,
+  Soju: 32,
+  Cervejas: 9,
+  Vinhos: 48,
+  Espumantes: 85,
+  Licores: 68,
+  Aperitivos: 60,
+  Vermutes: 55,
+  Sidras: 13,
+  Hidromel: 65,
+  "Bebidas fermentadas tradicionais": 38,
+  "Bebidas alcoólicas prontas (RTD)": 14,
+  "Coquetéis e drinks clássicos": 32,
+};
+
 const form = document.querySelector("#add-form");
 const nameInput = document.querySelector("#item-name");
 const quantityInput = document.querySelector("#item-quantity");
@@ -426,6 +511,16 @@ const undoClearNotice = document.querySelector("#undo-clear-notice");
 const undoClearButton = document.querySelector("#undo-clear");
 const warning = document.querySelector("#storage-warning");
 const filterButtons = [...document.querySelectorAll(".filter-button")];
+const viewTabs = [...document.querySelectorAll(".view-tab")];
+const listPanel = document.querySelector("#list-panel");
+const cartPanel = document.querySelector("#cart-panel");
+const listTabCount = document.querySelector("#list-tab-count");
+const cartTabCount = document.querySelector("#cart-tab-count");
+const cartItemsElement = document.querySelector("#cart-items");
+const cartEmptyState = document.querySelector("#cart-empty-state");
+const cartSummaryCount = document.querySelector("#cart-summary-count");
+const cartTotal = document.querySelector("#cart-total");
+const cartMissingPrices = document.querySelector("#cart-missing-prices");
 
 let items = loadItems();
 let activeFilter = "all";
@@ -433,12 +528,50 @@ let suggestions = [];
 let activeSuggestionIndex = -1;
 let pendingAlcoholItem = null;
 let clearedItemsForUndo = null;
+let selectedCatalogSuggestion = null;
 
 function normalizeText(value) {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-BR");
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(value);
+}
+
+function getReferenceUnitPrice(item) {
+  const normalizedName = normalizeText(item.name);
+  const match = priceReferenceRules.find((rule) => rule.pattern.test(normalizedName));
+  if (match?.specific) return match.price;
+  if (item.priceGroup && Object.hasOwn(priceGroupReferences, item.priceGroup)) {
+    return priceGroupReferences[item.priceGroup];
+  }
+  return match?.price ?? null;
+}
+
+function getUnitPrice(item) {
+  if (Object.hasOwn(item, "unitPrice")) {
+    return Number.isFinite(item.unitPrice) && item.unitPrice >= 0
+      ? item.unitPrice
+      : null;
+  }
+  return getReferenceUnitPrice(item);
+}
+
+function findCatalogProduct(name) {
+  const normalizedName = normalizeText(name);
+  return productCatalog.find((product) => {
+    const productNames = [
+      product.brand ? `${product.brand} ${product.name}` : product.name,
+      product.brand,
+    ].filter(Boolean);
+    return productNames.some((productName) => normalizeText(productName) === normalizedName);
+  });
 }
 
 function productMatchesQuery(product, query) {
@@ -544,6 +677,7 @@ function closeSuggestions() {
 }
 
 function selectSuggestion(product) {
+  selectedCatalogSuggestion = product;
   nameInput.value = product.brand ? `${product.brand} ${product.name}` : product.name;
   categoryInput.value = product.category;
   closeSuggestions();
@@ -615,6 +749,7 @@ function addShoppingItem(item) {
     done: false,
   });
   closeSuggestions();
+  selectedCatalogSuggestion = null;
   saveItems();
   form.reset();
   quantityInput.value = "1";
@@ -726,13 +861,153 @@ function createItemRow(item) {
   deleteButton.type = "button";
   deleteButton.setAttribute("aria-label", `Remover ${item.name}`);
   deleteButton.append(createIcon("M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"));
-  deleteButton.addEventListener("click", () => {
-    items = items.filter((candidate) => candidate.id !== item.id);
+  deleteButton.addEventListener("click", () => removeShoppingItem(item));
+
+  row.append(checkButton, info, quantity, deleteButton);
+  return row;
+}
+
+function removeShoppingItem(item) {
+  items = items.filter((candidate) => candidate.id !== item.id);
+  saveItems();
+  render();
+}
+
+function createCartItemRow(item) {
+  const row = document.createElement("article");
+  row.className = `cart-item${item.done ? " is-done" : ""}`;
+
+  const header = document.createElement("div");
+  header.className = "cart-item-header";
+  const checkButton = document.createElement("button");
+  checkButton.className = "check-button";
+  checkButton.type = "button";
+  checkButton.setAttribute("aria-label", item.done ? `Marcar ${item.name} como pendente` : `Marcar ${item.name} como comprado`);
+  checkButton.setAttribute("aria-pressed", String(item.done));
+  if (item.done) checkButton.append(createIcon("m5 12 4 4L19 6"));
+  checkButton.addEventListener("click", () => {
+    item.done = !item.done;
     saveItems();
     render();
   });
 
-  row.append(checkButton, info, quantity, deleteButton);
+  const info = document.createElement("div");
+  info.className = "cart-item-info";
+  const title = document.createElement("div");
+  title.className = "cart-item-title-line";
+  const name = document.createElement("span");
+  name.className = "cart-item-name";
+  name.textContent = item.name;
+  title.append(name);
+  if (isAlcoholic(item.name)) {
+    const ageBadge = document.createElement("span");
+    ageBadge.className = "age-badge";
+    ageBadge.textContent = "18+";
+    ageBadge.setAttribute("aria-label", "Restrito para maiores de 18 anos");
+    title.append(ageBadge);
+  }
+  const category = document.createElement("span");
+  category.className = "cart-item-category";
+  category.textContent = `${categories[item.category].icon} ${categories[item.category].label}`;
+  info.append(title, category);
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "delete-button";
+  deleteButton.type = "button";
+  deleteButton.setAttribute("aria-label", `Remover ${item.name}`);
+  deleteButton.append(createIcon("M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"));
+  deleteButton.addEventListener("click", () => removeShoppingItem(item));
+  header.append(checkButton, info, deleteButton);
+
+  const controls = document.createElement("div");
+  controls.className = "cart-item-controls";
+  const quantityLabel = document.createElement("div");
+  quantityLabel.className = "cart-control-label";
+  const quantityDescription = document.createElement("span");
+  quantityDescription.textContent = "Quantidade";
+  const quantityControl = document.createElement("div");
+  quantityControl.className = "cart-quantity-control";
+  quantityControl.setAttribute("role", "group");
+  quantityControl.setAttribute("aria-label", `Quantidade de ${item.name}`);
+  const decrease = document.createElement("button");
+  decrease.type = "button";
+  decrease.textContent = "−";
+  decrease.setAttribute("aria-label", `Diminuir quantidade de ${item.name}`);
+  decrease.disabled = item.quantity <= 1;
+  decrease.addEventListener("click", () => {
+    item.quantity = Math.max(1, item.quantity - 1);
+    saveItems();
+    render();
+  });
+  const quantity = document.createElement("span");
+  quantity.className = "cart-quantity-value";
+  quantity.textContent = String(item.quantity);
+  const increase = document.createElement("button");
+  increase.type = "button";
+  increase.textContent = "+";
+  increase.setAttribute("aria-label", `Aumentar quantidade de ${item.name}`);
+  increase.disabled = item.quantity >= 99;
+  increase.addEventListener("click", () => {
+    item.quantity = Math.min(99, item.quantity + 1);
+    saveItems();
+    render();
+  });
+  quantityControl.append(decrease, quantity, increase);
+  quantityLabel.append(quantityDescription, quantityControl);
+
+  const priceControl = document.createElement("div");
+  priceControl.className = "cart-price-control";
+  const priceLabel = document.createElement("label");
+  priceLabel.className = "cart-control-label";
+  const priceDescription = document.createElement("span");
+  priceDescription.textContent = "Preço unitário";
+  const priceInput = document.createElement("input");
+  priceInput.className = "cart-price-input";
+  priceInput.type = "number";
+  priceInput.min = "0";
+  priceInput.max = "999999";
+  priceInput.step = "0.01";
+  priceInput.inputMode = "decimal";
+  priceInput.autocomplete = "off";
+  priceInput.value = getUnitPrice(item)?.toFixed(2) ?? "";
+  priceInput.placeholder = "Sem referência";
+  priceInput.setAttribute("aria-label", `Preço unitário de ${item.name}, em reais`);
+  priceInput.addEventListener("change", () => {
+    if (!priceInput.checkValidity()) {
+      priceInput.reportValidity();
+      return;
+    }
+    item.unitPrice = priceInput.value === "" ? null : Number(priceInput.value);
+    saveItems();
+    render();
+  });
+  priceLabel.append(priceDescription, priceInput);
+
+  const resetPriceButton = document.createElement("button");
+  resetPriceButton.className = "cart-price-reset";
+  resetPriceButton.type = "button";
+  resetPriceButton.textContent = "Usar referência";
+  resetPriceButton.hidden = !Object.hasOwn(item, "unitPrice") || getReferenceUnitPrice(item) === null;
+  resetPriceButton.addEventListener("click", () => {
+    delete item.unitPrice;
+    saveItems();
+    render();
+  });
+  priceControl.append(priceLabel, resetPriceButton);
+
+  const subtotal = document.createElement("div");
+  subtotal.className = "cart-item-subtotal";
+  const subtotalLabel = document.createElement("span");
+  subtotalLabel.textContent = "Subtotal";
+  const subtotalValue = document.createElement("strong");
+  const unitPrice = getUnitPrice(item);
+  subtotalValue.textContent = unitPrice === null
+    ? "—"
+    : formatCurrency(unitPrice * item.quantity);
+  subtotal.append(subtotalLabel, subtotalValue);
+  controls.append(quantityLabel, priceControl, subtotal);
+
+  row.append(header, controls);
   return row;
 }
 
@@ -765,6 +1040,38 @@ function createCategoryGroup(categoryId, categoryItems) {
   rows.append(...categoryItems.map(createItemRow));
   group.append(header, rows);
   return group;
+}
+
+function renderCart() {
+  cartItemsElement.replaceChildren(...items.map(createCartItemRow));
+  cartEmptyState.classList.toggle("is-visible", items.length === 0);
+  cartSummaryCount.textContent = String(items.length);
+  let total = 0;
+  let unpricedCount = 0;
+  items.forEach((item) => {
+    const unitPrice = getUnitPrice(item);
+    if (unitPrice === null) {
+      unpricedCount += 1;
+      return;
+    }
+    total += unitPrice * item.quantity;
+  });
+  cartTotal.textContent = formatCurrency(total);
+  cartMissingPrices.hidden = unpricedCount === 0;
+  cartMissingPrices.textContent = unpricedCount === 0
+    ? ""
+    : `${unpricedCount} ${unpricedCount === 1 ? "item sem preço; o total é parcial." : "itens sem preço; o total é parcial."} Informe o valor no carrinho para completar a estimativa.`;
+}
+
+function setActiveView(view) {
+  const showCart = view === "cart";
+  listPanel.hidden = showCart;
+  cartPanel.hidden = !showCart;
+  viewTabs.forEach((tab) => {
+    const selected = tab.dataset.view === view;
+    tab.classList.toggle("is-active", selected);
+    tab.setAttribute("aria-selected", String(selected));
+  });
 }
 
 function render() {
@@ -800,11 +1107,14 @@ function render() {
   const doneCount = items.length - pendingCount;
   const progress = items.length === 0 ? 0 : Math.round((doneCount / items.length) * 100);
   remainingCount.textContent = String(pendingCount);
+  listTabCount.textContent = String(items.length);
+  cartTabCount.textContent = String(items.length);
   progressLabel.textContent = `${progress}%`;
   progressBar.setAttribute("aria-valuenow", String(progress));
   progressFill.style.width = `${progress}%`;
   clearDoneButton.disabled = doneCount === 0;
   clearAllButton.disabled = items.length === 0;
+  renderCart();
 }
 
 form.addEventListener("submit", (event) => {
@@ -821,6 +1131,8 @@ form.addEventListener("submit", (event) => {
     name,
     category: isAlcoholic(name) ? "bebidas" : categoryInput.value,
     quantity,
+    priceGroup: selectedCatalogSuggestion?.group || findCatalogProduct(name)?.group || null,
+    priceGroup: selectedCatalogSuggestion?.group || findCatalogProduct(name)?.group || null,
   };
   if (isAlcoholic(name)) {
     pendingAlcoholItem = item;
@@ -832,6 +1144,7 @@ form.addEventListener("submit", (event) => {
 });
 
 nameInput.addEventListener("input", () => {
+  selectedCatalogSuggestion = null;
   render();
   renderSuggestions();
 });
@@ -886,6 +1199,10 @@ filterButtons.forEach((button) => {
     });
     render();
   });
+});
+
+viewTabs.forEach((tab) => {
+  tab.addEventListener("click", () => setActiveView(tab.dataset.view));
 });
 
 clearDoneButton.addEventListener("click", () => {
