@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#120d11">
+    <meta name="description" content="Organize suas compras de um jeito simples e prático.">
+    <link rel="icon" href="data:,">
+    <title>John S. Ferreira — Lista de compras</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="John S. Ferreira — Shopping List">
+          <img class="brand-logo" src="assets/john-s-ferreira-logo.png" alt="John S. Ferreira">
+          <span class="brand-subtitle">SHOPPING LIST</span>
+        </a>
+        <span class="save-status"><span class="status-dot"></span> Salvo neste dispositivo</span>
+      </header>
+
+      <section class="welcome">
+        <div class="welcome-copy">
+          <p class="eyebrow">ORGANIZE SEU DIA</p>
+          <h1>Sua lista,<br>sem complicação<span>.</span></h1>
+          <p class="welcome-description">Tudo o que você precisa, em um só lugar.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <svg class="ambient-groceries" viewBox="0 0 280 150" fill="none">
+            <path d="M25 67h44l-4 65H29l-4-65Z" fill="currentColor"/>
+            <path d="M36 67V55a11 11 0 0 1 22 0v12" stroke="currentColor" stroke-width="5"/>
+            <path d="M94 91c0-19 10-35 22-35s22 16 22 35v40H94V91Z" fill="currentColor"/>
+            <path d="M100 97h32M100 107h32M100 117h32" stroke="#fff3f6" stroke-opacity=".6" stroke-width="3"/>
+            <path d="M161 72c-9-17-1-32 14-37 12-4 21 3 22 17 2 21-7 54-19 70-12-8-22-29-17-50Z" fill="currentColor"/>
+            <path d="M177 52c-4 20-9 37-17 55M198 77c5-18 17-22 29-17 10 5 11 18 2 32-10 15-31 31-48 35-5-14 3-37 17-50Z" fill="currentColor"/>
+            <path d="M209 71c-9 14-19 26-31 36" stroke="#fff3f6" stroke-opacity=".6" stroke-width="3"/>
+          </svg>
+          <span class="art-sun"></span>
+          <span class="art-leaf leaf-one"></span>
+          <span class="art-leaf leaf-two"></span>
+          <span class="art-bag">
+            <svg viewBox="0 0 120 140" fill="none">
+              <path d="M18 45h84l-7 82H25l-7-82Z" fill="#B65C78"/>
+              <path d="M39 48V35a21 21 0 0 1 42 0v13" stroke="#542034" stroke-width="7" stroke-linecap="round"/>
+              <path d="M31 70c12 7 28 8 42 1 10-5 19-4 26 0l-4 46H28l3-47Z" fill="#8E3B58"/>
+              <path d="M49 85c5 2 11 2 16 0M54 100c5 2 9 2 13 0" stroke="#FFF3D7" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="art-sparkle sparkle-one">✳</span>
+          <span class="art-sparkle sparkle-two">✦</span>
+        </div>
+      </section>
+
+      <section class="list-panel" aria-labelledby="list-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SEU PRÓXIMO MERCADO</p>
+            <h2 id="list-title">Lista de compras</h2>
+          </div>
+          <div class="list-count" aria-live="polite">
+            <span id="remaining-count">0</span>
+            <span>pendentes</span>
+          </div>
+        </div>
+
+        <div class="add-area">
+          <form class="add-form" id="add-form" autocomplete="off">
+            <label class="sr-only" for="item-name">Buscar produto ou marca para adicionar</label>
+            <span class="input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <input id="item-name" name="shopping-product" type="text" maxlength="80" placeholder="Buscar produto ou marca..." autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="product-suggestions" required>
+            <label class="sr-only" for="item-category">Categoria</label>
+            <select id="item-category" name="category" aria-label="Categoria do item">
+              <option value="hortifruti">Hortifruti</option>
+              <option value="mercearia">Mercearia</option>
+              <option value="laticinios">Laticínios</option>
+              <option value="bebidas">Bebidas</option>
+              <option value="limpeza">Limpeza</option>
+              <option value="utensilios">Utensílios</option>
+              <option value="outros">Outros</option>
+            </select>
+            <label class="sr-only" for="item-quantity">Quantidade</label>
+            <div class="quantity-control" role="group" aria-label="Quantidade desejada">
+              <button id="quantity-decrease" class="quantity-button" type="button" aria-label="Diminuir quantidade">−</button>
+              <input class="quantity-input" id="item-quantity" name="quantity" type="number" min="1" max="99" value="1" aria-label="Quantidade" inputmode="numeric">
+              <button id="quantity-increase" class="quantity-button" type="button" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <button class="voice-button" id="voice-button" type="button" aria-label="Adicionar produto por voz" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <button class="add-button" type="submit"><span>Adicionar</span><span class="button-plus" aria-hidden="true">+</span></button>
+          </form>
+          <div class="autocomplete-menu" id="product-suggestions" role="listbox" aria-label="Sugestões de produtos" hidden></div>
+          <p class="voice-status" id="voice-status" role="status" hidden></p>
+        </div>
+
+        <div class="list-toolbar">
+          <div class="filters" role="group" aria-label="Filtrar itens">
+            <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
+            <button class="filter-button" type="button" data-filter="pending" aria-pressed="false">Pendentes</button>
+            <button class="filter-button" type="button" data-filter="done" aria-pressed="false">Comprados</button>
+          </div>
+          <div class="list-actions">
+            <button class="clear-button" id="clear-done" type="button" disabled>Limpar comprados</button>
+            <button class="clear-button clear-all-button" id="clear-all" type="button" disabled>Limpar toda a lista</button>
+          </div>
+        </div>
+        <p class="undo-notice" id="undo-clear-notice" role="status" hidden>
+          Lista limpa. <button class="undo-button" id="undo-clear" type="button">Desfazer</button>
+        </p>
+
+        <div class="search-filters">
+          <label class="search-box">
+            <span class="sr-only">Buscar itens na lista</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="search-items" type="search" placeholder="Buscar na lista..." autocomplete="off">
+          </label>
+          <label class="category-filter">
+            <span class="sr-only">Filtrar por categoria</span>
+            <select id="category-filter">
+              <option value="all">Todas as categorias</option>
+              <option value="hortifruti">Hortifruti</option>
+              <option value="mercearia">Mercearia</option>
+              <option value="laticinios">Laticínios</option>
+              <option value="bebidas">Bebidas</option>
+              <option value="limpeza">Limpeza</option>
+              <option value="utensilios">Utensílios</option>
+              <option value="outros">Outros</option>
+            </select>
+          </label>
+        </div>
+        <p class="age-notice" id="age-notice" role="note" hidden>18+ · A venda de bebidas alcoólicas é proibida para menores de 18 anos.</p>
+
+        <div class="items-list" id="items-list" aria-live="polite"></div>
+        <div class="empty-state" id="empty-state">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M12 14h24l-2 26H14l-2-26Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 15V11a6 6 0 0 1 12 0v4M19 23v9m10-9v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </span>
+          <h3 id="empty-title">Sua lista está começando</h3>
+          <p id="empty-description">Adicione o primeiro item e deixe tudo organizado.</p>
+        </div>
+
+        <div class="progress-area">
+          <div class="progress-copy"><span>Progresso da lista</span><span id="progress-label">0%</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Progresso da lista" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <span id="progress-fill"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Feito para facilitar suas compras <span aria-hidden="true">♥</span></span>
+        <span>Seus dados ficam só com você</span>
+      </footer>
+      <p class="storage-warning" id="storage-warning" role="status" hidden></p>
+      <dialog class="age-dialog" id="age-dialog" aria-labelledby="age-dialog-title" aria-describedby="age-dialog-description">
+        <div class="age-dialog-icon" aria-hidden="true">18+</div>
+        <p class="eyebrow">CONFIRMAÇÃO DE IDADE</p>
+        <h2 id="age-dialog-title">Você tem 18 anos ou mais?</h2>
+        <p id="age-dialog-description">Bebidas alcoólicas são proibidas para menores de 18 anos. Confirme sua idade para adicionar este item à lista.</p>
+        <div class="age-dialog-actions">
+          <button class="age-cancel-button" id="age-cancel" type="button">Não, cancelar</button>
+          <button class="age-confirm-button" id="age-confirm" type="button">Sim, tenho 18+</button>
+        </div>
+      </dialog>
+      <dialog class="age-dialog clear-list-dialog" id="clear-list-dialog" aria-labelledby="clear-list-title" aria-describedby="clear-list-description">
+        <div class="age-dialog-icon clear-list-icon" aria-hidden="true">×</div>
+        <p class="eyebrow">LIMPAR LISTA</p>
+        <h2 id="clear-list-title">Limpar toda a lista?</h2>
+        <p id="clear-list-description">Todos os itens serão removidos. Você poderá desfazer essa ação depois.</p>
+        <div class="age-dialog-actions">
+          <button class="age-cancel-button" id="cancel-clear-list" type="button">Cancelar</button>
+          <button class="age-confirm-button" id="confirm-clear-list" type="button">Limpar tudo</button>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>
